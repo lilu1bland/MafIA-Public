@@ -7,6 +7,9 @@ export interface ModelEntry {
   model: string;
 }
 
+
+// lista dei modelli disponibili per il pubblico
+// una cosa che potevo fare meglio e aggiungerlo in un config invece di essere hardcoded
 export const MODELS: ModelEntry[] = [
   { id: "deepseek-chat", label: "DeepSeek Chat", provider: "deepseek", model: "deepseek-chat" },
   {
@@ -16,6 +19,8 @@ export const MODELS: ModelEntry[] = [
     model: "deepseek-reasoner",
   },
 ];
+
+// il resto e auto esplicativo
 
 export function providerAvailable(p: ProviderId): boolean {
   switch (p) {

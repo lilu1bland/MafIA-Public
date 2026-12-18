@@ -3,6 +3,13 @@ export interface GameColor {
   rgb: [number, number, number];
 }
 
+// lista di colori generati con ChatGPT per risparmiare tempo nel ricercare colori distinti per i giocatori
+// PROMPT (coppia e incolla): export const COLORS: GameColor[] = [
+//  { name: "Blue", rgb: [0, 0, 255] },
+//];
+
+//This is an example of color i want to use in my project. Can you generate 20 more colors in this format? put both the name and color and keep the EXACT same format, make sure the colors arent either white or black, too light or too dark and make sure theyre different enough
+
 export const COLORS: GameColor[] = [
   { name: "Crimson", rgb: [220, 38, 38] },
   { name: "Azure", rgb: [37, 99, 235] },
@@ -25,6 +32,7 @@ export const COLORS: GameColor[] = [
   { name: "Plum", rgb: [162, 84, 158] },
   { name: "Rust", rgb: [180, 83, 9] },
 ];
+
 
 export function cssColor(c: GameColor): string {
   return `rgb(${c.rgb[0]}, ${c.rgb[1]}, ${c.rgb[2]})`;

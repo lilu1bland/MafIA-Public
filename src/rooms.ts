@@ -4,6 +4,8 @@ import type { LobbySummary } from "./types.ts";
 const rooms = new Map<string, Room>();
 const IDLE_MS = 5 * 60_000;
 
+// controller per la creazione pubblica delle "room"
+
 export function createRoom(isPublic: boolean, maxPlayers: number): Room {
   let code = "";
   do {

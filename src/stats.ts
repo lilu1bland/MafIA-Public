@@ -12,6 +12,9 @@ export interface ModelStat {
   messagesSent: number;
 }
 
+// statistiche per ogni modello post-game 🤤
+// si tratta soltanto di scrivere sul kv di deno e poi riprenderle sul cliente
+
 function blank(modelId: string): ModelStat {
   return {
     modelId,

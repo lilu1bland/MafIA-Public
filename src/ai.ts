@@ -1,3 +1,6 @@
+// https://www.npmjs.com/package/%40anthropic-ai/sdk
+// La cosa bella di Deno 2.0+ è che ce cross compatibility con packages di NPM, e lo scarica automaticamente durante il runtime
+// Importare il package anthropic-ai/sdk era conveniente per gli strumenti che offre; a mia conoscenza, non esistono altri packages officiali per le altre 3 LLM
 import Anthropic from "@anthropic-ai/sdk";
 import { getModel, type ModelEntry } from "./models.ts";
 
@@ -11,6 +14,7 @@ interface AnthropicResponse {
   stop_reason?: string;
 }
 
+// barbatrucco per evitare errori di compilazione TS, dato che altrimenti si lamenterebbe
 interface AnthropicLike {
   beta: {
     messages: {
@@ -30,6 +34,7 @@ function anthropic(): AnthropicLike {
   return anthropicClient;
 }
 
+// docs di riferimento: https://platform.claude.com/docs/en/api/typescript/beta/messages/create + in typescript, ancora meglio!
 async function callAnthropic(m: ModelEntry, system: string, prompt: string, maxTokens: number) {
   const res = await anthropic().beta.messages.create({
     model: m.model,
@@ -44,6 +49,7 @@ async function callAnthropic(m: ModelEntry, system: string, prompt: string, maxT
   return res.content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
 }
 
+// docs di riferimento: https://developers.openai.com/api/reference/resources/chat
 async function callOpenAI(m: ModelEntry, system: string, prompt: string, maxTokens: number) {
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -66,6 +72,7 @@ async function callOpenAI(m: ModelEntry, system: string, prompt: string, maxToke
   return String(j?.choices?.[0]?.message?.content ?? "").trim();
 }
 
+// docs di riferimento: https://api-docs.deepseek.com/api/create-chat-completion
 async function callDeepSeek(m: ModelEntry, system: string, prompt: string, maxTokens: number) {
   const r = await fetch("https://api.deepseek.com/chat/completions", {
     method: "POST",
@@ -94,6 +101,7 @@ async function callDeepSeek(m: ModelEntry, system: string, prompt: string, maxTo
 
 const RETRY_STATUS = new Set([500, 502, 503, 504]);
 
+// unaltro barbatrucco per assicurarsi che i LLM gratis di google funzionano prima che falliscono durente lutilizzo
 async function callGoogle(m: ModelEntry, system: string, prompt: string, maxTokens: number) {
   let lastErr: unknown = null;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -110,6 +118,7 @@ async function callGoogle(m: ModelEntry, system: string, prompt: string, maxToke
   throw lastErr;
 }
 
+// docs di riferimento: https://ai.google.dev/api/generate-content
 async function googleOnce(m: ModelEntry, system: string, prompt: string, maxTokens: number) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${m.model}:generateContent`;
   const r = await fetch(url, {
@@ -166,6 +175,15 @@ export async function generate(
     return "";
   }
 }
+
+// tutti i system prompt per insegnare alle IA come communicare e giocare al gioco di cui fanno parte, + const di stati di gioco
+// per motivi di semplicita, ogni LLM riceve lo stesso system prompt creato da me + assistenza di ChatGPT per creare testi coesi e capibili
+// per i modelli che si mettono alla prova
+
+// Purtroppo il prompt che ho usato per abbellire le mie descrizioni e stato perso a causa di averlo fatto su un "guest" account sui computer
+// della scuola, quindi non posso riportare il prompt che gli ho dato; di base consisteva nelle regole di gioco + modi di parlare piu realisticamente
+// anche se un po "forzato"; questo e stato uno dei problemi che ho affrontato durante il progetto e di cui, se dovessi renderlo in produzione
+// dovrei chiarire e creare metodi di auto-miglioramento indipendente per ogni IA 
 
 export const CHAT_SYSTEM =
   `You are secretly an AI in a text chat game. Players are known only by colour names. The

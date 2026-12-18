@@ -31,7 +31,8 @@ const NIGHT_MS = 10_000;
 const RESET_MS = 12_000;
 const LOBBY_GRACE_MS = 25_000;
 
-
+// implementazione coppiata da https://stackoverflow.com/questions/15044680/detect-and-remove-urls-from-textarea + aggiunto per altri link (che durante testing bypassava) da ChatGPT
+// PROMPT (coppia e incolla): https?:\/\/)?(www\.|\S+?\.)(\S+?\.)?\S+$\s*/mg, Expand this regex to include every link possible and implement a way in TS to strip links from text
 const LINK_RE =
   /(?:https?:\/\/|www\.)\S+|\b[a-z0-9][a-z0-9-]*\.[a-z]{2,24}\/\S*|\b[a-z0-9][a-z0-9-]*\.(?:com|net|org|io|gg|co|me|ly|xyz|ru|tk|link|app|dev|tv|to|cc|info|biz|site|online|shop|gl|be|ai|sh|st|im|fun|club|top|live|store)\b/gi;
 
@@ -41,6 +42,7 @@ function stripLinks(text: string): string {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// riferimento: https://stackoverflow.com/questions/2450954/how-to-randomize-shuffle-a-javascript-array
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -50,6 +52,7 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+// condolianze per il vomito di valori per cui non ho ordinato e invece pigramente inserito dentro
 export class Room {
   code: string;
   hostId = "";
@@ -94,6 +97,7 @@ export class Room {
     };
   }
 
+  // il mio "controller" di stati, esecuzione e getter in una lobby e per ogni player; il cuore della gestione dei dati, se si puo dire cosi
   modelSummaryLabel(): string {
     const labels = new Set(
       this.seatModels(this.effectiveAiCount()).map((id) => getModel(id).label),
@@ -244,6 +248,7 @@ export class Room {
     this.pushState();
   }
 
+  // ATTENZIONE!!!! il massimo di giocatori IA e 5, e questo e stato hardcoded pigramente da me. In produzione si dovrebbe aggiungere una variabile in un config che determina questi tipi di valori
   setAiModels(id: string, ids: string[]) {
     if (id !== this.hostId || this.phase !== "lobby") return;
     this.aiModels = ids.slice(0, 5).map((x) => String(x));
@@ -487,6 +492,8 @@ export class Room {
   }
 
   private async findGif(query: string): Promise<string | null> {
+    // https://stackoverflow.com/questions/6555182/remove-all-special-characters-except-space-from-a-string-using-javascript
+    // inferno di regex per rimuovere caratteri speciali 
     const q = query.replace(/[^A-Za-z0-9 ]/g, "").trim();
     if (!q) return null;
     const gifs = await searchGifs(q, `room-${this.code}`);
@@ -519,7 +526,7 @@ export class Room {
       const priv = this.privateTranscript(8) || "(no plan yet)";
       const stage = phase === "vote" ? "Voting is open now." : "Open discussion is running.";
       const prompt = [
-        `You are ${bot.color.name}. Your fellow AI are: ${allies}.`,
+        `You are ${bot.color.name}. Your companion AIs are: ${allies}.`,
         `Humans still alive: ${targets}.`,
         stage,
         "",
@@ -537,6 +544,7 @@ export class Room {
     }
   }
 
+  // controller per dare l IA una idea di quello che sta succedendo + instruzioni per rispondere
   private aiChatter(bot: Player, deadline: number, phase: Phase, cap: number) {
     (async () => {
       let spoken = 0;
@@ -624,6 +632,7 @@ export class Room {
     await this.resolveVote();
   }
 
+  // contestualizzazione del voto per l IA
   private aiVote(bot: Player) {
     (async () => {
       await sleep(2000 + Math.random() * (VOTE_MS - 6000));
@@ -632,8 +641,8 @@ export class Room {
       const allies = this.aliveAIs.filter((p) => p.id !== bot.id).map((p) => p.color.name);
       const plan = this.aliveAIs.length > 1 ? this.privateTranscript(8) : "";
       const teamPlan = plan ? `Your team channel:\n${plan}\nVote with your team.\n\n` : "";
-      const prompt = `You are ${bot.color.name}. Your fellow AI players are: ` +
-        `${allies.join(", ") || "none"}.\nNever vote for a fellow AI.\n` +
+      const prompt = `You are ${bot.color.name}. Your AI players are: ` +
+        `${allies.join(", ") || "none"}.\nNever vote for a AI.\n` +
         `Options: ${options.join(", ")}, SKIP\n\n${teamPlan}` +
         `Chat:\n${this.transcript()}\n\nYour vote:`;
       const raw = await generate(bot.modelId ?? "", VOTE_SYSTEM, prompt, 20);
@@ -684,7 +693,7 @@ export class Room {
 
   private async nightPhase() {
     this.setPhase("night", NIGHT_MS);
-    this.say("system", "Night falls. The survivors go quiet.");
+    this.say("system", "Night falls, The survivors go quiet.");
     const bots = this.aliveAIs;
     const rounds = bots.length > 1 ? 1 : 0;
     for (let r = 0; r < rounds; r++) {

@@ -14,6 +14,8 @@ export const MISTAKES = [
   "other",
 ] as const;
 
+// linee guida manuali per fare le IA piu umane, implementare un sistema auto-miglioramento sfocia verso territorio in cui sarebbe difficile implementare
+
 export type Mistake = typeof MISTAKES[number];
 
 const MAX_NOTES = 10;
@@ -37,6 +39,9 @@ export interface MemoryRecord {
 
 const fallback = new Map<string, MemoryRecord>();
 
+// si prepari per pura magia nera 
+// lo scopo di tutti cio e di ricordare gli errori che la IA ha fatto durante il gioco comunque
+
 function blank(scope: string, label: string): MemoryRecord {
   return {
     scope,
@@ -50,10 +55,12 @@ function blank(scope: string, label: string): MemoryRecord {
   };
 }
 
+// creazione della chiave per la memoria
 function key(scope: string): string[] {
   return ["memory", scope];
 }
 
+// auto esplicativo, legge i record che ha scritto
 async function read(scope: string, label: string): Promise<MemoryRecord> {
   const kv = kvHandle();
   if (kv) {
@@ -63,12 +70,14 @@ async function read(scope: string, label: string): Promise<MemoryRecord> {
   return fallback.get(scope) ?? blank(scope, label);
 }
 
+// anche auto esplicativo, drive dentro la chiave il motivo della perdita/vincita
 async function write(rec: MemoryRecord) {
   const kv = kvHandle();
   if (kv) await kv.set(key(rec.scope), rec);
   else fallback.set(rec.scope, rec);
 }
 
+// rimuovere ragionamenti duplici per risparmiare memoria
 function trimList(list: string[], max: number): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
@@ -82,6 +91,7 @@ function trimList(list: string[], max: number): string[] {
   return out.slice(-max);
 }
 
+// assicura che la chiave non occupi troppo spazio dopo tanti giochi
 function compact(rec: MemoryRecord) {
   const ranked = Object.entries(rec.mistakes).sort((a, b) => b[1] - a[1]).slice(0, MISTAKES.length);
   rec.mistakes = Object.fromEntries(ranked);
@@ -101,6 +111,7 @@ function compact(rec: MemoryRecord) {
   }
 }
 
+// costruisce il messaggio da scrivere dentro la chiave tramite un formato standard
 export async function memoryBlock(scope: string, label: string): Promise<string> {
   const rec = await read(scope, label);
   if (rec.games === 0) return "";
@@ -127,6 +138,7 @@ export async function memoryBlock(scope: string, label: string): Promise<string>
   return lines.join("\n");
 }
 
+// legge la prima linea del verdetto per categorizzarla 
 function parseVerdict(raw: string): { mistake: Mistake; note: string } {
   const line = raw.split("\n").map((l) => l.trim()).filter(Boolean)[0] ?? "";
   const [rawCat, ...rest] = line.split("|");
@@ -136,6 +148,7 @@ function parseVerdict(raw: string): { mistake: Mistake; note: string } {
   return { mistake, note };
 }
 
+// chiedere alla IA che viene usata di spiegare perche ha perso
 export async function recordOutcome(opts: {
   scope: string;
   label: string;
@@ -169,6 +182,7 @@ export async function recordOutcome(opts: {
   await write(rec);
 }
 
+// api memory endpoint
 export async function allMemories(modelIds: string[]): Promise<MemoryRecord[]> {
   const out: MemoryRecord[] = [];
   for (const id of modelIds) {
@@ -178,6 +192,7 @@ export async function allMemories(modelIds: string[]): Promise<MemoryRecord[]> {
   return out.sort((a, b) => b.games - a.games);
 }
 
+// cancella la memoria di un modello 
 export async function wipeMemory(scope: string) {
   const kv = kvHandle();
   if (kv) await kv.delete(key(scope));

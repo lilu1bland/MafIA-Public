@@ -1,3 +1,8 @@
+// la integrazione di Klipy era una scusa per vedere come la integrazione di gif e filetipo diverse da stringhe potrebbero essere implementate
+// in un sistema di server-clienti e come possono essere "rendered" sui clienti e capiti dalle IA
+// di base, tutti gli endpoint si possono trovare su https://docs.klipy.com/getting-started
+
+// purtroppo un SDK non cera, quindi mi complica un po la vita con il costante invio di richeste HTTP
 export interface Gif {
   id: string;
   url: string;
@@ -30,6 +35,7 @@ export function gifsEnabled(): boolean {
   return !!Deno.env.get("KLIPY_API_KEY");
 }
 
+// il backend della ricerca di gif e link; tutti i gif poi vengono "rendered" sul cliente in vanilla JS
 export async function searchGifs(query: string, customerId: string): Promise<Gif[]> {
   const key = Deno.env.get("KLIPY_API_KEY");
   if (!key) return [];

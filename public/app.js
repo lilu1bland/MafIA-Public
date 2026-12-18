@@ -1,3 +1,4 @@
+// tutte le funzionalita del frontend per collegarsi alla parte del server
 const $ = (id) => document.getElementById(id);
 
 const state = {
@@ -12,6 +13,8 @@ const state = {
   resumeTried: false,
 };
 
+// boilerplate tracking del session del cliente per a: analitiche e risultati e b: permettersi di ricollegarsi a una partita in corso
+// serve come "tracker" del cliente in somma
 localStorage.setItem("mafia-cid", state.clientId);
 $("name").value = localStorage.getItem("mafia-name") || "";
 
@@ -65,12 +68,14 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") connect();
 });
 
+// display cliente, listener del websocket messo in game.ts
 function send(obj) {
   if (state.ws && state.ws.readyState === WebSocket.OPEN) {
     state.ws.send(JSON.stringify(obj));
   }
 }
 
+// state controller sulla attivita e stato del player
 function handle(m) {
   if (m.t === "presence") {
     state.presence = m;
@@ -130,6 +135,7 @@ function renderPresence() {
   const lobbies = p.lobbies || [];
   $("lobby-list-empty").hidden = lobbies.length > 0;
   lobbies.forEach((l) => {
+    // barbatrucco per creare elementi html senza dovere aggiungere diverse classi per elementi piccoli 
     const li = document.createElement("li");
     const code = document.createElement("span");
     code.className = "code";
@@ -151,6 +157,7 @@ function renderPresence() {
   });
 }
 
+// almeno cosi funziona anche se il cliente disconnette 
 function render() {
   const s = state.snapshot;
   if (!s) return;
@@ -163,6 +170,7 @@ function render() {
   }
 }
 
+// update costante della lobby per vedere giocatori in tempo reale
 function renderLobby(s) {
   $("lobby-code").textContent = s.code;
   const humans = s.players.length;
@@ -209,6 +217,7 @@ function renderLobby(s) {
   }
 }
 
+// creazione conveniente di elementi html semplici per selezionare impostazione della(e) IA
 function renderAiConfig(s) {
   const countSel = $("ai-count");
   const maxAi = Math.max(1, Math.min(5, s.players.length - 1));
@@ -252,6 +261,8 @@ function renderAiConfig(s) {
   });
 }
 
+// stessa logica del renderlobby, percui si aggiorna lo schermo di gioco in tempo reale (es. chat, eliminazioni, votazioni, etc)
+// + diversi metodi per diversi elementi 
 function renderGame(s) {
   const labels = {
     day: `Day ${s.day} — discuss`,
@@ -313,6 +324,7 @@ function renderGame(s) {
   }
 }
 
+// funzione a parte perche cambiamo il layout interno della schermata del gioco quindi e piu pulito separarla come funzione
 function renderVote(s) {
   const box = $("vote-options");
   box.innerHTML = "";
@@ -355,6 +367,7 @@ function renderVote(s) {
   box.appendChild(skip);
 }
 
+// messaggi di sistema e integrazione dei socket dentro game.ts
 function addMessage(msg) {
   const box = $("messages");
   const el = document.createElement("div");
@@ -399,6 +412,8 @@ function closeDrawer() {
   $("drawer-scrim").hidden = true;
 }
 
+// impostazioni del player stesso, es. nome e codice di entrata
+
 setInterval(() => {
   const s = state.snapshot;
   const el = $("phase-timer");
@@ -436,6 +451,8 @@ $("btn-create").onclick = () => {
     maxPlayers: Number($("max-players").value),
   });
 };
+
+// finalmente, tutti gli eventi legati ai bottoni dentro il sito
 
 $("btn-join").onclick = () => {
   const code = $("code").value.trim();
@@ -499,6 +516,8 @@ $("gif-search").addEventListener("input", (e) => {
   gifTimer = setTimeout(() => loadGifs(q), 350);
 });
 
+// ricevuta di link da parte del server "klipy.ts"; asyncrono per fare si che aspetta il risultato, dato che ci colleghiamo ad un api dal cliente
+// in cui si aspettano risultati
 async function loadGifs(q) {
   const box = $("gif-results");
   box.innerHTML = "";
@@ -518,6 +537,7 @@ async function loadGifs(q) {
   });
 }
 
+// statistiche e performance dei modelli collegati al server "stats.ts"
 $("btn-stats").onclick = async () => {
   $("stats-modal").hidden = false;
   const body = $("stats-body");
