@@ -19,9 +19,12 @@ export const MODELS: ModelEntry[] = [
     model: "deepseek-reasoner",
   },
 
-  { id: "claude-opus", label: "Claude Opus", provider: "anthropic", model: "claude-opus-5-5" },
   { id: "claude-sonnet", label: "Claude Sonnet", provider: "anthropic", model: "claude-sonnet-5-5" },
   { id: "claude-haiku", label: "Claude Haiku", provider: "anthropic", model: "claude-haiku-5-5" },
+
+  { id: "gpt-sol", label: "GPT Sol", provider: "openai", model: "gpt-6.2-sol" },
+  { id: "gpt-terra", label: "GPT Terra", provider: "openai", model: "gpt-6.1-terra" },
+  { id: "gpt-luna", label: "GPT Luna", provider: "openai", model: "gpt-6-luna" },
 ];
 
 // il resto e auto esplicativo

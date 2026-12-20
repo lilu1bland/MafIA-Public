@@ -61,7 +61,8 @@ async function callOpenAI(m: ModelEntry, system: string, prompt: string, maxToke
     },
     body: JSON.stringify({
       model: m.model,
-      max_completion_tokens: maxTokens,
+      max_completion_tokens: Math.max(maxTokens * 4, 2000),
+      reasoning_effort: "low",
       messages: [
         { role: "system", content: system },
         { role: "user", content: prompt },
