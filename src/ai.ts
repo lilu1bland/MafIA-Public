@@ -36,14 +36,16 @@ function anthropic(): AnthropicLike {
 
 // docs di riferimento: https://platform.claude.com/docs/en/api/typescript/beta/messages/create + in typescript, ancora meglio!
 async function callAnthropic(m: ModelEntry, system: string, prompt: string, maxTokens: number) {
+  const fallback = m.model.startsWith("claude-haiku")
+    ? {}
+    : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
   const res = await anthropic().beta.messages.create({
     model: m.model,
-    max_tokens: maxTokens,
+    max_tokens: Math.max(maxTokens * 4, 2000),
     system,
     messages: [{ role: "user", content: prompt }],
     output_config: { effort: "low" },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...fallback,
   });
   if (res.stop_reason === "refusal") return "";
   return res.content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
@@ -168,8 +170,7 @@ export async function generate(
       case "google":
         return await callGoogle(m, system, prompt, maxTokens);
       case "deepseek":
-        return await callDeepSeek(m, system, prompt, maxTokens);
-    }
+        return await callDeepSeek(m, system, prompt, maxTokens);    }
   } catch (err) {
     console.error(`[ai] ${m.id} failed:`, err instanceof Error ? err.message : err);
     return "";

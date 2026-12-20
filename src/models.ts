@@ -18,6 +18,10 @@ export const MODELS: ModelEntry[] = [
     provider: "deepseek",
     model: "deepseek-reasoner",
   },
+
+  { id: "claude-opus", label: "Claude Opus", provider: "anthropic", model: "claude-opus-5-5" },
+  { id: "claude-sonnet", label: "Claude Sonnet", provider: "anthropic", model: "claude-sonnet-5-5" },
+  { id: "claude-haiku", label: "Claude Haiku", provider: "anthropic", model: "claude-haiku-5-5" },
 ];
 
 // il resto e auto esplicativo
